@@ -29,6 +29,15 @@ const collectionSchema = new mongoose.Schema(
     hideName: { type: Boolean, default: false },
     hideDescription: { type: Boolean, default: false },
 
+    // Chữ chạy (marquee) trên/dưới ảnh của bộ sưu tập đặc biệt
+    marquee: {
+      enabled: { type: Boolean, default: false },
+      position: { type: String, enum: ["above", "below", "both"], default: "below" },
+      bgColor: { type: String, default: "#000000" },
+      thickness: { type: Number, default: 44 },
+      text: { type: String, default: "LUNALE FASHION -" },
+    },
+
     products: [
       {
         _id: String, 

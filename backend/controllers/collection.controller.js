@@ -1,6 +1,37 @@
 import Collection from "../models/collection.model.js";
 import cloudinary from "../lib/cloudinary.js"; 
 
+const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+export const MARQUEE_DEFAULTS = {
+  enabled: false,
+  position: "below",
+  bgColor: "#000000",
+  thickness: 44,
+  text: "LUNALE FASHION -",
+};
+
+/**
+ * Chuẩn hoá cấu hình chữ chạy:
+ *  - màu phải là hex
+ *  - độ dày kẹp 20..120px
+ *  - nội dung tự thêm dấu "-" ở cuối để nối vòng lặp liền mạch
+ */
+export const normalizeMarquee = (input) => {
+  const src = input && typeof input === "object" ? input : {};
+
+  let text = String(src.text ?? "").trim().slice(0, 200);
+  if (text && !text.endsWith("-")) text = `${text} -`;
+
+  return {
+    enabled: Boolean(src.enabled),
+    position: ["above", "below", "both"].includes(src.position) ? src.position : "below",
+    bgColor: HEX_COLOR.test(String(src.bgColor || "")) ? String(src.bgColor) : "#000000",
+    thickness: Math.min(120, Math.max(20, Number(src.thickness) || MARQUEE_DEFAULTS.thickness)),
+    text: text || MARQUEE_DEFAULTS.text,
+  };
+};
+
 
 export const getAllCollections = async (req, res) => {
   try {
@@ -40,7 +71,7 @@ export const createCollection = async (req, res) => {
         name, description, coverMedia, gradientFrom, gradientTo,
         isSpecial, specialPosition, 
         mobileWidth, mobileHeight, desktopWidth, desktopHeight,
-        isFullSize, hideName, hideDescription
+        isFullSize, hideName, hideDescription, marquee
     } = req.body;
 
     let mediaUrl = "";
@@ -86,6 +117,7 @@ export const createCollection = async (req, res) => {
       isFullSize: isFullSize || false,
       hideName: hideName || false,
       hideDescription: hideDescription || false,
+      marquee: normalizeMarquee(marquee),
     });
 
     res.status(201).json(newCol);
@@ -102,7 +134,7 @@ export const updateCollection = async (req, res) => {
         name, description, coverMedia, gradientFrom, gradientTo,
         isSpecial, specialPosition, 
         mobileWidth, mobileHeight, desktopWidth, desktopHeight,
-        isFullSize, hideName, hideDescription
+        isFullSize, hideName, hideDescription, marquee
     } = req.body;
 
     const collection = await Collection.findById(req.params.id);
@@ -127,6 +159,7 @@ export const updateCollection = async (req, res) => {
     if (isFullSize !== undefined) collection.isFullSize = isFullSize;
     if (hideName !== undefined) collection.hideName = hideName;
     if (hideDescription !== undefined) collection.hideDescription = hideDescription;
+    if (marquee !== undefined) collection.marquee = normalizeMarquee(marquee);
 
     
     if (coverMedia && coverMedia.url) {
