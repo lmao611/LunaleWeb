@@ -7,6 +7,7 @@ import { useCollectionStore } from "../stores/useCollectionStore";
 import { useBannerStore } from "../stores/useBannerStore";
 import FeaturedProducts from "../components/FeaturedProducts";
 import CollectionsSection from "../components/CollectionsSection";
+import MarqueeBar from "../components/MarqueeBar";
 import axios from "../lib/axios";
 import { optimizeUrl, optimizeVideoUrl, optimizeBannerVideo } from "../lib/cloudinary";
 import { buildVideoPoster } from "../lib/uploadImage";
@@ -90,6 +91,12 @@ const HomePage = () => {
 
           const optimizeWidth = col.isFullSize ? 1200 : 800;
 
+          // Chữ chạy: trên / dưới / cả hai cạnh ảnh-video
+          const mq = col.marquee || {};
+          const marqueeOn = Boolean(mq.enabled) && Boolean(String(mq.text || "").trim());
+          const marqueeAbove = marqueeOn && (mq.position === "above" || mq.position === "both");
+          const marqueeBelow = marqueeOn && (mq.position === "below" || mq.position === "both");
+
           return (
             <motion.div
               key={col._id}
@@ -118,7 +125,20 @@ const HomePage = () => {
                 </p>
               )}
 
-              <Link to={`/collection/${col._id}`} className="block group flex justify-center w-full">
+              <div
+                className="w-full flex flex-col items-center"
+                style={col.isFullSize ? fullSizeStyles : customStyles}
+              >
+                {marqueeAbove && (
+                  <MarqueeBar
+                    text={mq.text}
+                    bgColor={mq.bgColor}
+                    thickness={mq.thickness}
+                    className="w-[var(--mobile-w)] md:w-[var(--desktop-w)]"
+                  />
+                )}
+
+                <Link to={`/collection/${col._id}`} className="block group flex justify-center w-full">
                 <motion.div
                   whileHover={{ scale: 1.01, boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)" }}
                   style={col.isFullSize ? fullSizeStyles : customStyles}
@@ -152,6 +172,16 @@ const HomePage = () => {
                   </div>
                 </motion.div>
               </Link>
+
+                {marqueeBelow && (
+                  <MarqueeBar
+                    text={mq.text}
+                    bgColor={mq.bgColor}
+                    thickness={mq.thickness}
+                    className="w-[var(--mobile-w)] md:w-[var(--desktop-w)]"
+                  />
+                )}
+              </div>
             </motion.div>
           );
         })}

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { PlusCircle, Loader, Star, Layout, EyeOff, Save, X, Maximize, UploadCloud, Monitor, Smartphone, Laptop } from "lucide-react";
+import { PlusCircle, Loader, Star, Layout, EyeOff, Save, X, Maximize, UploadCloud, Monitor, Smartphone, Laptop, Megaphone } from "lucide-react";
 import { useCollectionStore } from "../stores/useCollectionStore";
+import MarqueeBar from "./MarqueeBar";
 
 // ==========================================
 // 1. COMPONENT MÔ PHỎNG THIẾT BỊ (SIMULATOR)
@@ -89,6 +90,10 @@ const DeviceSimulator = ({ formData }) => {
 // 2. COMPONENT NỘI DUNG FORM (TÁCH RA NGOÀI ĐỂ FIX BUG INPUT)
 // ==========================================
 const CollectionFormContent = ({ formData, setFormData, loading, editingCollection, handleReset, handleSubmit, handleMediaChange }) => {
+
+    // Cập nhật riêng khối marquee (giữ nguyên các field khác)
+    const setMarquee = (patch) =>
+        setFormData((prev) => ({ ...prev, marquee: { ...prev.marquee, ...patch } }));
     
     // Sub-component nhỏ hiển thị Media Input (có thể để ở đây vì nó không chứa state input text)
     const MediaInputSection = () => (
@@ -173,6 +178,106 @@ const CollectionFormContent = ({ formData, setFormData, loading, editingCollecti
                         </div>
 
                         <hr className="border-blue-200/50" />
+
+                        {/* --- CHỮ CHẠY --- */}
+                        <div className="bg-white p-4 rounded-xl border border-blue-100 shadow-sm space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-xs font-bold text-blue-800 uppercase flex items-center gap-2">
+                                    <Megaphone size={14} /> Chữ chạy
+                                </h3>
+                                <button
+                                    type="button"
+                                    onClick={() => setMarquee({ enabled: !formData.marquee.enabled })}
+                                    className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+                                        formData.marquee.enabled
+                                            ? "bg-blue-600 text-white border-blue-600"
+                                            : "bg-white text-gray-500 border-gray-300 hover:bg-gray-50"
+                                    }`}
+                                >
+                                    {formData.marquee.enabled ? "Đang bật" : "Đang tắt"}
+                                </button>
+                            </div>
+
+                            {formData.marquee.enabled && (
+                                <div className="space-y-3 pt-1">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-gray-600 mb-1">Vị trí</label>
+                                            <select
+                                                value={formData.marquee.position}
+                                                onChange={(e) => setMarquee({ position: e.target.value })}
+                                                className="w-full border border-gray-300 rounded-lg py-2 px-3 text-sm bg-white focus:ring-2 focus:ring-blue-200 outline-none"
+                                            >
+                                                <option value="above">Trên ảnh/video</option>
+                                                <option value="below">Dưới ảnh/video</option>
+                                                <option value="both">Cả hai</option>
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-gray-600 mb-1">Màu nền</label>
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    type="color"
+                                                    value={/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(formData.marquee.bgColor) ? formData.marquee.bgColor : "#000000"}
+                                                    onChange={(e) => setMarquee({ bgColor: e.target.value })}
+                                                    className="h-9 w-12 rounded border border-gray-300 cursor-pointer bg-white p-0.5"
+                                                />
+                                                <input
+                                                    type="text"
+                                                    value={formData.marquee.bgColor}
+                                                    onChange={(e) => setMarquee({ bgColor: e.target.value })}
+                                                    placeholder="#000000"
+                                                    className="w-full border border-gray-300 rounded-lg py-2 px-3 text-sm font-mono focus:ring-2 focus:ring-blue-200 outline-none"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                                            <span>Độ dày</span>
+                                            <span className="text-blue-600">{formData.marquee.thickness}px</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            min="20"
+                                            max="120"
+                                            step="1"
+                                            value={formData.marquee.thickness}
+                                            onChange={(e) => setMarquee({ thickness: e.target.value })}
+                                            className="w-full h-1.5 bg-gray-200 rounded-lg cursor-pointer accent-blue-600"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-gray-600 mb-1">Nội dung chạy</label>
+                                        <input
+                                            type="text"
+                                            value={formData.marquee.text}
+                                            onChange={(e) => setMarquee({ text: e.target.value })}
+                                            maxLength={200}
+                                            placeholder="VD: LUNALE FASHION -"
+                                            className="w-full border border-gray-300 rounded-lg py-2 px-3 text-sm focus:ring-2 focus:ring-blue-200 outline-none"
+                                        />
+                                        <p className="text-[11px] text-gray-500 mt-1">
+                                            Hệ thống tự thêm dấu “-” ở cuối nếu bạn chưa nhập, để chữ nối vòng liền mạch.
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <span className="text-[11px] font-semibold text-gray-500">Xem trước</span>
+                                        <div className="mt-1 rounded overflow-hidden">
+                                            <MarqueeBar
+                                                text={formData.marquee.text}
+                                                bgColor={formData.marquee.bgColor}
+                                                thickness={formData.marquee.thickness}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
 
                         {/* --- CẤU HÌNH SIZE --- */}
                         <div>
@@ -283,6 +388,14 @@ const CreateCollectionForm = () => {
 
     hideName: false,
     hideDescription: false,
+
+    marquee: {
+      enabled: false,
+      position: "below",
+      bgColor: "#000000",
+      thickness: 44,
+      text: "LUNALE FASHION -",
+    },
   });
   
   const [loading, setLoading] = useState(false);
@@ -309,6 +422,14 @@ const CreateCollectionForm = () => {
 
         hideName: editingCollection.hideName || false,
         hideDescription: editingCollection.hideDescription || false,
+
+        marquee: {
+          enabled: editingCollection.marquee?.enabled || false,
+          position: editingCollection.marquee?.position || "below",
+          bgColor: editingCollection.marquee?.bgColor || "#000000",
+          thickness: editingCollection.marquee?.thickness || 44,
+          text: editingCollection.marquee?.text || "LUNALE FASHION -",
+        },
       });
       // window.scrollTo({ top: 0, behavior: 'smooth' }); // Có thể bỏ nếu dùng modal
     }
@@ -323,6 +444,13 @@ const CreateCollectionForm = () => {
       desktopWidth: 100, desktopHeight: 600,
       mobileWidth: 100, mobileHeight: 400,
       hideName: false, hideDescription: false,
+      marquee: {
+        enabled: false,
+        position: "below",
+        bgColor: "#000000",
+        thickness: 44,
+        text: "LUNALE FASHION -",
+      },
     });
     setEditingCollection(null);
   };
@@ -367,6 +495,7 @@ const CreateCollectionForm = () => {
 
       hideName: formData.hideName,
       hideDescription: formData.hideDescription,
+      marquee: formData.marquee,
     };
 
     try {
