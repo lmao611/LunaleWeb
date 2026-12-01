@@ -65,7 +65,7 @@ Trang này giải thích cách chúng tôi thu thập, sử dụng và bảo v�
         <pre className="text-2xl text-black whitespace-pre-wrap text-left">
 {`Bạn có quyền:
 • Yêu cầu xem, sửa hoặc xóa thông tin cá nhân của mình.
-• Rút lại sự đồng ý về việc sử dụng dữ liệu bất cứ lúc nào bằng cách liên hệ với chúng tôi qua email: support@lunale.vn.`}
+• Rút lại sự đồng ý về việc sử dụng dữ liệu bất cứ lúc nào bằng cách liên hệ với chúng tôi qua email: Lunale.concept@gmail.com.`}
         </pre>
       </section>
     </div>

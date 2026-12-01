@@ -21,7 +21,7 @@ const Footer = () => {
         <div className="space-y-3 text-left">
           <h2 className="text-3xl font-bold mb-4">Thông tin liên hệ</h2>
           <p className="text-base opacity-90 notranslate">Email: Lunale.concept@gmail.com</p>
-          <p className="text-base opacity-90 notranslate">Phone: 0932 341 355</p>
+          <p className="text-base opacity-90 notranslate">Phone: 0903 451 799</p>
 
           <h2 className="text-3xl font-bold mb-4">Theo dõi chúng tôi</h2>
           <div className="flex gap-4 mt-4">
