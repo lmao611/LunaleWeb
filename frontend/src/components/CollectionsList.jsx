@@ -1,4 +1,4 @@
-import { Trash, ChevronDown, ChevronUp, Edit, X } from "lucide-react";
+import { Trash, ChevronDown, ChevronUp, Edit, X, Eye, EyeOff } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useCollectionStore } from "../stores/useCollectionStore";
@@ -12,6 +12,7 @@ const CollectionsList = () => {
     deleteCollection,
     removeProductFromCollection,
     setEditingCollection, // ✅ Lấy hàm set edit từ store
+    updateCollection,
   } = useCollectionStore();
 
   const [expandedIndex, setExpandedIndex] = useState(null);
@@ -44,6 +45,15 @@ const CollectionsList = () => {
   const closeEditModal = () => {
     setShowEditModal(false);
     setEditingCollection(null); // Clear store khi đóng
+  };
+
+  // ✅ Bật/tắt ẩn nhanh ngay trong danh sách
+  const handleToggleHidden = async (col) => {
+    try {
+      await updateCollection(col._id, { isHidden: !col.isHidden });
+    } catch {
+      alert("Không đổi được trạng thái ẩn/hiện. Vui lòng thử lại.");
+    }
   };
 
   const handleDeleteAll = async () => {
@@ -111,7 +121,14 @@ const CollectionsList = () => {
 
               <div className="flex-1 flex justify-between">
                 <div>
-                  <div className="text-base font-semibold text-gray-900">{col.name}</div>
+                  <div className="text-base font-semibold text-gray-900 flex items-center gap-2 flex-wrap">
+                    {col.name}
+                    {col.isHidden && (
+                      <span className="text-[10px] font-bold uppercase bg-amber-100 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded">
+                        Đang ẩn
+                      </span>
+                    )}
+                  </div>
                   <div className="text-xs text-gray-600 mt-1 line-clamp-2">
                     {(col.description || "").slice(0, 120)}
                   </div>
@@ -121,6 +138,19 @@ const CollectionsList = () => {
                 </div>
 
                 <div className="flex items-center gap-2">
+                  {/* ✅ NÚT ẨN / HIỆN NHANH */}
+                  <button
+                    className={`p-1.5 rounded ${
+                      col.isHidden
+                        ? "text-amber-600 hover:bg-amber-50"
+                        : "text-gray-500 hover:bg-gray-100"
+                    }`}
+                    onClick={() => handleToggleHidden(col)}
+                    title={col.isHidden ? "Hiện bộ sưu tập" : "Ẩn bộ sưu tập"}
+                  >
+                    {col.isHidden ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </button>
+
                   {/* ✅ NÚT SỬA */}
                   <button
                     className="text-blue-500 hover:text-blue-400 p-1.5 hover:bg-blue-50 rounded"

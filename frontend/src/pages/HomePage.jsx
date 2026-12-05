@@ -65,8 +65,11 @@ const HomePage = () => {
 
   const heroVideo = isVideoBanner ? optimizeBannerVideo(bannerUrl) : "";
 
-  const specialCollections = collections.filter(c => c.isSpecial === true);
-  const regularCollections = collections.filter(c => !c.isSpecial);
+  // Bỏ BST đang ẩn (server đã lọc — đây là chốt chặn 2 phòng khi cache còn dữ liệu cũ)
+  const visibleCollections = collections.filter((c) => !c.isHidden);
+
+  const specialCollections = visibleCollections.filter(c => c.isSpecial === true);
+  const regularCollections = visibleCollections.filter(c => !c.isSpecial);
 
   const renderSpecialCollectionsByPosition = (position) => {
     const targetCollections = specialCollections.filter(c => c.specialPosition === position);

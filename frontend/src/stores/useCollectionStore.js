@@ -45,8 +45,19 @@ export const useCollectionStore = create(
           return { collections: [...state.collections, detailData] };
         }
       });
+
+      return { ok: true };
     } catch (error) {
+      // BST đã bị ẩn hoặc xoá -> gỡ khỏi cache để trang chi tiết hiện "không tìm thấy"
+      if (error?.response?.status === 404) {
+        set((state) => ({
+          collections: state.collections.filter((c) => c._id !== id),
+        }));
+        return { ok: false, notFound: true };
+      }
+
       console.error(error);
+      return { ok: false, notFound: false };
     }
   },
 

@@ -142,6 +142,25 @@ const CollectionFormContent = ({ formData, setFormData, loading, editingCollecti
               <textarea rows="2" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="mt-1 w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-2 focus:ring-blue-500 shadow-sm" required placeholder="Mô tả về bộ sưu tập này..." />
             </div>
 
+            {/* --- ẨN BỘ SƯU TẬP --- */}
+            <div className={`p-4 rounded-xl border transition-colors ${formData.isHidden ? "bg-amber-50 border-amber-300" : "bg-gray-50 border-gray-200"}`}>
+                <div
+                    className="flex items-start gap-3 cursor-pointer select-none"
+                    onClick={() => setFormData({ ...formData, isHidden: !formData.isHidden })}
+                >
+                    <div className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${formData.isHidden ? "bg-amber-500 border-amber-500" : "bg-white border-gray-300"}`}>
+                        {formData.isHidden && <EyeOff size={12} className="text-white" />}
+                    </div>
+                    <div>
+                        <div className="text-sm font-bold text-gray-800">Ẩn bộ sưu tập</div>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                            Khách sẽ không thấy BST này trên trang chủ và không mở được bằng link trực tiếp.
+                            Bạn vẫn thấy và quản lý bình thường trong trang quản trị.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             {/* --- SPECIAL SECTION --- */}
             <div className="p-5 border border-blue-200 bg-blue-50/50 rounded-xl space-y-4">
                 <div className="flex items-center gap-3 cursor-pointer select-none group" onClick={() => setFormData({...formData, isSpecial: !formData.isSpecial})}>
@@ -388,6 +407,7 @@ const CreateCollectionForm = () => {
 
     hideName: false,
     hideDescription: false,
+    isHidden: false,
 
     marquee: {
       enabled: false,
@@ -422,6 +442,7 @@ const CreateCollectionForm = () => {
 
         hideName: editingCollection.hideName || false,
         hideDescription: editingCollection.hideDescription || false,
+        isHidden: editingCollection.isHidden || false,
 
         marquee: {
           enabled: editingCollection.marquee?.enabled || false,
@@ -444,6 +465,7 @@ const CreateCollectionForm = () => {
       desktopWidth: 100, desktopHeight: 600,
       mobileWidth: 100, mobileHeight: 400,
       hideName: false, hideDescription: false,
+      isHidden: false,
       marquee: {
         enabled: false,
         position: "below",
@@ -495,6 +517,7 @@ const CreateCollectionForm = () => {
 
       hideName: formData.hideName,
       hideDescription: formData.hideDescription,
+      isHidden: formData.isHidden,
       marquee: formData.marquee,
     };
 
