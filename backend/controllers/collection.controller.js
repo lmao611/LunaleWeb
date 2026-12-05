@@ -35,7 +35,13 @@ export const normalizeMarquee = (input) => {
 
 export const getAllCollections = async (req, res) => {
   try {
-    const collections = await Collection.find()
+    const isAdmin =
+      req.user && (req.user.role === "admin" || req.user.role === "controller");
+
+    // Khách: bỏ qua bộ sưu tập đang ẩn. Admin: thấy tất cả.
+    const filter = isAdmin ? {} : { isHidden: { $ne: true } };
+
+    const collections = await Collection.find(filter)
       .select("-products") 
       .lean()
       .sort({ createdAt: -1 });
@@ -56,6 +62,15 @@ export const getCollectionById = async (req, res) => {
       });
       
     if (!collection) return res.status(404).json({ message: "Not found" });
+
+    const isAdmin =
+      req.user && (req.user.role === "admin" || req.user.role === "controller");
+
+    // BST đang ẩn: khách không được xem (kể cả khi có link trực tiếp)
+    if (collection.isHidden && !isAdmin) {
+      return res.status(404).json({ message: "Not found" });
+    }
+
     res.json(collection);
   } catch (err) {
     console.error("❌ Lỗi getCollectionById:", err);
@@ -71,7 +86,7 @@ export const createCollection = async (req, res) => {
         name, description, coverMedia, gradientFrom, gradientTo,
         isSpecial, specialPosition, 
         mobileWidth, mobileHeight, desktopWidth, desktopHeight,
-        isFullSize, hideName, hideDescription, marquee
+        isFullSize, hideName, hideDescription, marquee, isHidden
     } = req.body;
 
     let mediaUrl = "";
@@ -118,6 +133,7 @@ export const createCollection = async (req, res) => {
       hideName: hideName || false,
       hideDescription: hideDescription || false,
       marquee: normalizeMarquee(marquee),
+      isHidden: Boolean(isHidden),
     });
 
     res.status(201).json(newCol);
@@ -134,7 +150,7 @@ export const updateCollection = async (req, res) => {
         name, description, coverMedia, gradientFrom, gradientTo,
         isSpecial, specialPosition, 
         mobileWidth, mobileHeight, desktopWidth, desktopHeight,
-        isFullSize, hideName, hideDescription, marquee
+        isFullSize, hideName, hideDescription, marquee, isHidden
     } = req.body;
 
     const collection = await Collection.findById(req.params.id);
@@ -160,6 +176,7 @@ export const updateCollection = async (req, res) => {
     if (hideName !== undefined) collection.hideName = hideName;
     if (hideDescription !== undefined) collection.hideDescription = hideDescription;
     if (marquee !== undefined) collection.marquee = normalizeMarquee(marquee);
+    if (isHidden !== undefined) collection.isHidden = Boolean(isHidden);
 
     
     if (coverMedia && coverMedia.url) {

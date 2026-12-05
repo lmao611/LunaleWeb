@@ -8,12 +8,13 @@ import {
   removeProductFromCollection,
   updateCollection 
 } from "../controllers/collection.controller.js";
-import { protectRoute, adminRoute } from "../middleware/auth.middleware.js";
+import { protectRoute, adminRoute, optionalAuth } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-router.get("/", getAllCollections);
-router.get("/:id", getCollectionById);
+// optionalAuth: có token admin thì thấy cả BST đang ẩn, khách thì không
+router.get("/", optionalAuth, getAllCollections);
+router.get("/:id", optionalAuth, getCollectionById);
 router.post("/", protectRoute, adminRoute, createCollection);
 
 router.put("/:id", protectRoute, adminRoute, updateCollection); 

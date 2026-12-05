@@ -29,6 +29,10 @@ const collectionSchema = new mongoose.Schema(
     hideName: { type: Boolean, default: false },
     hideDescription: { type: Boolean, default: false },
 
+    // Ẩn hoàn toàn: khách không thấy ở trang chủ và không mở được bằng link.
+    // Admin/controller vẫn thấy trong trang quản trị.
+    isHidden: { type: Boolean, default: false },
+
     // Chữ chạy (marquee) trên/dưới ảnh của bộ sưu tập đặc biệt
     marquee: {
       enabled: { type: Boolean, default: false },
