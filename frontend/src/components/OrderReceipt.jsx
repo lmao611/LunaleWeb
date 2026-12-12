@@ -28,6 +28,7 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
     receivedDate: "",
     salePercent: 0,
     shipFee: 25000,
+    shipIncluded: false,
     items: [],
     customTotalAmount: undefined,
   });
@@ -69,6 +70,7 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
             receivedDate: currentDateStr, 
             salePercent: 0,
             shipFee: inputOrder.shipFee || 30000, 
+            shipIncluded: false,
             items: mappedItems,
             customTotalAmount: undefined
         });
@@ -135,7 +137,9 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
     return subtotal - discount;
   };
 
-  const calculatedTotalWithShip = calcTotal() + (form.shipFee || 0);
+  // "Bao gồm phí ship" -> không cộng thêm phí vào tổng
+  const calculatedTotalWithShip =
+    calcTotal() + (form.shipIncluded ? 0 : form.shipFee || 0);
   const totalWithShip = form.customTotalAmount !== undefined ? form.customTotalAmount : calculatedTotalWithShip;
 
   const convertToISO = (dateString) => {
@@ -187,7 +191,7 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
         items: dbItems,
         status: "chưa giao", 
         paymentMethod: "COD", 
-        shipFee: form.shipFee 
+        shipFee: form.shipIncluded ? 0 : Number(form.shipFee) || 0
       };
 
       if (form.customerId) payload.customerId = form.customerId;
@@ -536,14 +540,43 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
         </div>
 
         <div className="pt-6 mt-6 border-t border-gray-100 flex flex-col md:flex-row justify-between items-start gap-4">
-          <div className="w-full md:w-40 order-2 md:order-1 mt-4 md:mt-0">
-            <label className="block text-sm mb-1 font-medium text-gray-700">Phí ship (₫)</label>
-            <input type="number" value={form.shipFee} onChange={(e) => setForm((f) => ({ ...f, shipFee: Number(e.target.value) }))} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-base focus:ring-2 focus:ring-blue-500 outline-none" />
+          <div className="w-full md:w-48 order-2 md:order-1 mt-4 md:mt-0">
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={form.shipIncluded}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    shipIncluded: e.target.checked,
+                    customTotalAmount: undefined,
+                  }))
+                }
+                className="h-4 w-4 accent-blue-600"
+              />
+              Bao gồm phí ship
+            </label>
+
+            {form.shipIncluded ? (
+              <p className="font-semibold text-red-600">Bao gồm phí ship</p>
+            ) : (
+              <>
+                <label className="block text-sm mb-1 font-medium text-gray-700">Phí ship (₫)</label>
+                <input type="number" value={form.shipFee} onChange={(e) => setForm((f) => ({ ...f, shipFee: Number(e.target.value) }))} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-base focus:ring-2 focus:ring-blue-500 outline-none" />
+              </>
+            )}
           </div>
           
           <div className="w-full md:w-auto order-1 md:order-2 space-y-3 bg-white">
             <div className="flex justify-between md:justify-end items-center"><span className="text-sm text-gray-600 md:mr-4">Thành tiền:</span><span className="font-medium text-right md:w-24">{calcTotal().toLocaleString()}₫</span></div>
-            <div className="flex justify-between md:justify-end items-center"><span className="text-sm text-gray-600 md:mr-4">Phí ship:</span><span className="font-medium text-right md:w-24">+{(form.shipFee || 0).toLocaleString()}₫</span></div>
+            <div className="flex justify-between md:justify-end items-center">
+                <span className="text-sm text-gray-600 md:mr-4">Phí ship:</span>
+                {form.shipIncluded ? (
+                    <span className="font-semibold text-red-600 text-right">Bao gồm phí ship</span>
+                ) : (
+                    <span className="font-medium text-right md:w-24">+{(form.shipFee || 0).toLocaleString()}₫</span>
+                )}
+            </div>
             <div className="flex justify-between md:justify-end items-center border-t pt-3 mt-2">
                 <span className="text-lg font-bold text-blue-700 md:mr-3">Tổng cộng:</span>
                 <input
@@ -651,7 +684,14 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
            </div>
            <div className="w-[450px] space-y-3 text-right pr-4">
               <div className="flex justify-between items-center text-xl text-gray-600"><span>Thành tiền:</span><span className="font-semibold">{calcTotal().toLocaleString()}₫</span></div>
-              <div className="flex justify-between items-center text-xl text-gray-600"><span>Phí vận chuyển:</span><span className="font-semibold">{form.shipFee.toLocaleString()}₫</span></div>
+              <div className="flex justify-between items-center text-xl text-gray-600">
+                <span>Phí vận chuyển:</span>
+                {form.shipIncluded ? (
+                  <span className="font-bold text-red-600">Bao gồm phí ship</span>
+                ) : (
+                  <span className="font-semibold">{form.shipFee.toLocaleString()}₫</span>
+                )}
+              </div>
               <div className="h-[2px] bg-gray-200 my-2"></div>
               <div className="flex justify-between items-center"><span className="text-2xl font-bold text-blue-900">TỔNG CỘNG:</span><span className="text-4xl font-extrabold text-red-600">{totalWithShip.toLocaleString()}₫</span></div>
            </div>
