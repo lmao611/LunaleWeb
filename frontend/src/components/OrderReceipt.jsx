@@ -137,7 +137,7 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
     return subtotal - discount;
   };
 
-  // "Bao gồm phí ship" -> không cộng thêm phí vào tổng
+  // "Cộng phí ship" -> không cộng thêm phí vào tổng
   const calculatedTotalWithShip =
     calcTotal() + (form.shipIncluded ? 0 : form.shipFee || 0);
   const totalWithShip = form.customTotalAmount !== undefined ? form.customTotalAmount : calculatedTotalWithShip;
@@ -554,11 +554,11 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
                 }
                 className="h-4 w-4 accent-blue-600"
               />
-              Bao gồm phí ship
+              Cộng phí ship
             </label>
 
             {form.shipIncluded ? (
-              <p className="font-semibold text-red-600">Bao gồm phí ship</p>
+              <p className="font-semibold text-red-600">Cộng phí ship</p>
             ) : (
               <>
                 <label className="block text-sm mb-1 font-medium text-gray-700">Phí ship (₫)</label>
@@ -572,7 +572,7 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
             <div className="flex justify-between md:justify-end items-center">
                 <span className="text-sm text-gray-600 md:mr-4">Phí ship:</span>
                 {form.shipIncluded ? (
-                    <span className="font-semibold text-red-600 text-right">Bao gồm phí ship</span>
+                    <span className="font-semibold text-red-600 text-right">Cộng phí ship</span>
                 ) : (
                     <span className="font-medium text-right md:w-24">+{(form.shipFee || 0).toLocaleString()}₫</span>
                 )}
@@ -687,7 +687,7 @@ const OrderReceipt = ({ inputOrder = null, onClose = null }) => {
               <div className="flex justify-between items-center text-xl text-gray-600">
                 <span>Phí vận chuyển:</span>
                 {form.shipIncluded ? (
-                  <span className="font-bold text-red-600">Bao gồm phí ship</span>
+                  <span className="font-bold text-red-600 text-2xl">Cộng phí ship</span>
                 ) : (
                   <span className="font-semibold">{form.shipFee.toLocaleString()}₫</span>
                 )}
